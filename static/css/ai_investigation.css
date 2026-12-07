@@ -1,0 +1,68 @@
+
+/* Standalone MAIP shell/header styles */
+.maip-topbar{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(20px,5.2vw,88px);background:#fff;border-bottom:1px solid #e7eaee;box-sizing:border-box;color:#17212f;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.maip-brand{font-size:19px;font-weight:750;letter-spacing:-.025em;color:#17212f}
+.maip-brand span{color:#c93432}
+.maip-user{display:flex;align-items:center;gap:14px;font-size:12px;color:#667085}
+.maip-role{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#f2f4f7;color:#475467;font-weight:650}
+.maip-user a{color:#344054;text-decoration:underline;text-underline-offset:3px}
+.maip-nav{display:flex;align-items:stretch;gap:0;padding:0 clamp(20px,5.2vw,88px);min-height:52px;background:#fff;border-bottom:1px solid #e7eaee;overflow-x:auto;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap}
+.maip-nav a{display:inline-flex;align-items:center;padding:0 17px;color:#667085;text-decoration:none;font-size:13px;font-weight:550;border-bottom:3px solid transparent}
+.maip-nav a:hover{color:#1f2937;background:#fafbfc}
+.maip-nav a.active{color:#c93432;border-bottom-color:#c93432;font-weight:700}
+.ai-main-shell{min-height:calc(100vh - 116px);background:#f8fafc}
+.ai-investigation-page{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(max-width:700px){.maip-topbar{padding:12px 16px;align-items:flex-start;flex-direction:column;gap:8px}.maip-user{flex-wrap:wrap}.maip-nav{padding:0 8px}.maip-nav a{padding:0 12px}}
+
+/* AI Investigation module */
+.ai-investigation-page{max-width:1320px;margin:0 auto;padding:32px 28px 56px;color:#17212f}
+.ai-page-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:28px}
+.ai-page-header h1{margin:6px 0;font-size:clamp(28px,3vw,38px);letter-spacing:-.03em}
+.ai-page-header .eyebrow{font-size:11px;letter-spacing:.13em;font-weight:700;color:#718096;margin:0}
+.ai-page-header .page-subtitle,.ai-muted{color:#718096;margin:8px 0;font-size:14px}
+.ai-primary-button,.ai-secondary-button{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;padding:11px 16px;text-decoration:none;font-weight:650;border:0;cursor:pointer;font:inherit;font-size:14px}
+.ai-primary-button{background:#1f5e47;color:#fff}.ai-primary-button:hover{background:#174936}
+.ai-secondary-button{background:#fff;color:#344054;border:1px solid #d9e0e7}
+.ai-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.ai-summary-card{background:#fff;border:1px solid #e5eaf0;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(20,35,50,.03)}
+.ai-summary-card span{display:block;color:#718096;font-size:13px}.ai-summary-card strong{display:block;font-size:30px;margin-top:8px}
+.ai-investigation-list{display:grid;gap:20px}
+.ai-investigation-card{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:24px;box-shadow:0 5px 18px rgba(22,34,48,.035)}
+.ai-card-topline{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.ai-card-topline h2{font-size:20px;margin:12px 0 5px;overflow-wrap:anywhere}
+.ai-status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#eef2f6;color:#475467;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+.status-pending-human-review{background:#fff2cc;color:#8a5a00}.status-accepted{background:#e1f5e8;color:#176b3a}.status-failed,.status-rejected{background:#fde8e7;color:#a12622}.status-running,.status-vision-analysis,.status-knowledge-retrieval,.status-report-generation{background:#e8f1ff;color:#2459a6}
+.ai-progress-wrap{min-width:180px;color:#667085;font-size:12px;text-align:right}.ai-progress{height:7px;background:#edf0f3;border-radius:99px;overflow:hidden;margin-top:8px}.ai-progress span{display:block;height:100%;background:#2c8061;border-radius:99px}
+.ai-active-agent{display:flex;align-items:center;gap:12px;padding:15px;background:#f7f9fb;border:1px solid #edf0f3;border-radius:10px;margin:20px 0}
+.ai-active-agent small,.ai-agent-step small{display:block;color:#8a94a3;font-size:10px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.ai-active-agent strong{font-size:14px}.ai-pulse{width:9px;height:9px;background:#2c9a70;border-radius:50%;box-shadow:0 0 0 4px #dff3e9}.ai-revision{margin-left:auto;color:#667085;font-size:12px;white-space:nowrap}
+.ai-agent-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.ai-agent-step{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #edf0f3;border-radius:9px;min-width:0}
+.ai-agent-step strong{display:block;font-size:12px;line-height:1.4}.ai-agent-step small{margin-top:5px;letter-spacing:0}
+.ai-agent-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:#c7ced7;margin-top:4px}
+.agent-running{background:#3987dc;box-shadow:0 0 0 4px #e5f0ff}.agent-completed{background:#2c9a70}.agent-failed{background:#d64545}.agent-skipped,.agent-cancelled{background:#aab2bd}
+.ai-defect-summary{font-size:14px;color:#475467;margin:20px 0 0}
+.ai-report-details{margin-top:18px;border-top:1px solid #edf0f3;padding-top:16px}.ai-report-details summary{cursor:pointer;font-weight:700}.ai-report-body{padding:12px 0;color:#475467}.ai-report-body h3{font-size:14px;color:#1d2939;margin-bottom:5px}.ai-report-body li{margin:6px 0}
+.ai-human-review{margin-top:22px;padding:20px;background:#fffaf0;border:1px solid #f3dfb4;border-radius:10px;display:grid;gap:10px}
+.ai-human-review h3{margin:0 0 4px}.ai-human-review label{font-size:13px;font-weight:650}.ai-human-review select,.ai-human-review textarea{width:100%;box-sizing:border-box;border:1px solid #d6dce3;border-radius:8px;padding:11px;background:white;font:inherit}
+.ai-human-review button{justify-self:start;margin-top:4px}
+.ai-empty-state{text-align:center;background:#fff;border:1px dashed #d5dde6;border-radius:14px;padding:56px 24px}.ai-empty-icon{font-size:42px;color:#94a3b8}.ai-empty-state h2{margin:10px 0}.ai-empty-state p{color:#718096;max-width:550px;margin:0 auto 22px}
+@media(max-width:800px){.ai-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-card-topline{flex-direction:column}.ai-progress-wrap{width:100%;text-align:left}.ai-investigation-page{padding:22px 16px}}
+@media(max-width:480px){.ai-summary-grid{grid-template-columns:1fr 1fr;gap:10px}.ai-summary-card{padding:14px}.ai-investigation-card{padding:16px}.ai-page-header{flex-direction:column}.ai-agent-track{grid-template-columns:1fr}}
+/* Compact incident list and expandable investigation detail */
+.ai-architecture-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px 18px;margin:0 0 22px;background:#f7f9fb;border:1px solid #e5eaf0;border-radius:12px;color:#475467;font-size:12px}
+.ai-architecture-strip span{font-weight:650}.ai-architecture-strip b{color:#98a2b3}
+.ai-progress span{width:var(--progress,0%)}
+.ai-view-investigation{margin-top:18px;border-top:1px solid #edf0f3;padding-top:16px}
+.ai-view-investigation>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style-position:inside;font-weight:750;color:#1f5e47}
+.ai-view-hint{font-weight:400;color:#7b8794;font-size:12px}
+.ai-investigation-detail{padding-top:18px}
+.ai-stage-path{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;background:#f7f9fb;border:1px solid #edf0f3;border-radius:10px;color:#475467;font-size:12px}
+.ai-stage-path span{font-weight:650}.ai-stage-path b{color:#98a2b3}
+.ai-agent-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.ai-agent-groups section{padding:16px;border:1px solid #e5eaf0;border-radius:10px;background:#fff}
+.ai-agent-groups h3{font-size:13px;margin:0 0 7px;color:#263445}.ai-agent-groups p{font-size:12px;color:#718096;margin:0;line-height:1.5}
+.ai-specialist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.ai-specialist-grid span{font-size:12px;padding:9px;background:#f7f9fb;border-radius:7px;color:#475467}
+.ai-agent-status-heading{font-size:14px;margin:20px 0 12px}
+@media(max-width:650px){.ai-agent-groups{grid-template-columns:1fr}.ai-stage-path{justify-content:flex-start}.ai-view-investigation>summary{align-items:flex-start;flex-direction:column}.ai-specialist-grid{grid-template-columns:1fr}}

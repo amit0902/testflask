@@ -1,0 +1,19 @@
+.inspection-detail-wrap{max-width:1440px;margin:32px auto;padding:0 28px}
+        .detail-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+        .detail-back{color:#c62828;text-decoration:none;font-weight:600}
+        .detail-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:22px;margin:22px 0}
+        .detail-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+        .meta-item{padding:12px;background:#f8fafc;border-radius:8px;min-width:0}
+        .meta-label{display:block;color:#64748b;font-size:12px;margin-bottom:6px}
+        .meta-value{font-weight:600;overflow-wrap:anywhere}
+        .evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+        .evidence-frame{background:#111827;border-radius:10px;min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+        .evidence-frame img,.evidence-frame video{display:block;width:100%;max-height:620px;object-fit:contain}
+        .evidence-missing{color:#64748b;background:#f8fafc;padding:28px;border-radius:8px;text-align:center}
+        .status-pill{display:inline-block;padding:6px 11px;border-radius:999px;background:#fff4d6;color:#875b00;font-size:12px;font-weight:700}
+        .detail-table{width:100%;border-collapse:collapse}
+        .detail-table th,.detail-table td{text-align:left;padding:10px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+        .detail-table th{color:#64748b;font-size:13px}
+        .path-note{color:#64748b;font-size:12px;overflow-wrap:anywhere}
+        @media(max-width:900px){.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.evidence-grid{grid-template-columns:1fr}}
+        @media(max-width:560px){.inspection-detail-wrap{padding:0 14px}.detail-meta{grid-template-columns:1fr}}
