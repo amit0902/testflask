@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAIP | Sign In</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body class="login-page">
+
+<main class="login-shell">
+    <header class="team-header">
+        <div class="team-name">
+            Team: Singularity Squad
+        </div>
+
+        <div class="team-event">
+            <i>Knowember Pragya 2026</i>
+        </div>
+    </header>
+    <!-- LEFT PANEL -->
+    <section class="brand-panel">
+
+        <div class="brand-card">
+
+            <img
+                src="{{ url_for('static', filename='img/bristlecone-logo.png') }}"
+                class="brand-logo"
+                alt="Bristlecone"
+            >
+
+            <div class="brand-copy">
+
+                <p class="eyebrow">INDUSTRIAL INTELLIGENCE</p>
+
+                <h1>
+                    Manufacturing<br>
+                    <span class="ai-highlight">A</span>sset<br>
+                    <span class="ai-highlight">I</span>ntelligence<br>
+                    Platform
+                </h1>
+
+                <p class="brand-description">
+                    Vision Intelligence | AI | Preventive Maintenance
+                </p>
+
+            </div>
+
+            <div class="brand-footer">
+                Empower Enterprise with Vision-AI
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT PANEL -->
+    <section class="access-panel">
+
+        <div class="access-card">
+
+            <img
+                src="{{ url_for('static', filename='img/westlake-logo.svg') }}"
+                class="brand-logo logo-two"
+                alt="Westlake"
+            >
+
+            <h2>Welcome back</h2>
+
+            <p class="muted">
+                Sign in to access your Manufacturing Asset
+                Intelligence Platform.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+
+                <label for="role">Role</label>
+                <select id="role" name="role" required>
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                </select>
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button type="submit">
+                    Sign In
+                    <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

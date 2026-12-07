@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MAIP | Overview</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .inspection-record-link {
+            color: #c62828;
+            font-weight: 600;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+        .inspection-record-link:hover { text-decoration: underline; }
+        .inspection-record-link:focus-visible {
+            outline: 2px solid #c62828;
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Header -->
+    <header class="dashboard-header">
+
+        <h1>
+            Manufacturing
+            <span class="ai-highlight">A</span>sset
+            <span class="ai-highlight">I</span>ntelligence Platform
+        </h1>
+
+        <div class="session-info">
+            <span class="username">{{ username }}</span>
+            <span class="role-pill">{{ role | capitalize }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+
+    </header>
+
+
+    <!-- Navigation -->
+    <nav class="dashboard-nav">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="nav-link active">
+            Overview
+        </a>
+
+        <a href="{{ url_for('asset_portfolio') }}"
+           class="nav-link">
+            Asset Portfolio
+        </a>
+
+        <a href="{{ url_for('visual_inspection') }}"
+           class="nav-link">
+            Visual Inspection
+        </a>
+
+        <a href="{{ url_for('ai_investigation') }}"
+           class="nav-link">
+            AI Investigation
+        </a>
+
+        <a href="{{ url_for('maintenance_actions') }}"
+           class="nav-link">
+            Maintenance Actions
+        </a>
+
+        {% if role | lower == 'administrator' or role | lower == 'admin' %}
+        <a href="{{ url_for('admin_portal') }}"
+           class="nav-link">
+            Administrator Portal
+        </a>
+        {% endif %}
+
+    </nav>
+
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="access-popup" id="accessPopup">
+                  <div class="access-popup-content">
+                      <div class="access-popup-icon">!</div>
+                      <h3>Access Restricted</h3>
+                      <p>{{ message }}</p>
+                      <button onclick="closeAccessPopup()">OK</button>
+                  </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <!-- Page Heading -->
+        <section class="overview-heading">
+
+            <div>
+                <p class="eyebrow">WORKSPACE</p>
+                <h2>Overview</h2>
+                <p class="overview-description">
+                    Monitor asset inspections, abnormalities,
+                    AI investigations, and preventive maintenance.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- Quick Actions -->
+        <section class="overview-section">
+
+            <div class="section-heading">
+                <h3>Quick Actions</h3>
+            </div>
+
+            <div class="quick-actions">
+
+                <a href="{{ url_for('visual_inspection') }}"
+                   class="quick-action">
+                    <span class="action-icon">⌕</span>
+                    <span>
+                        <strong>Start Visual Inspection</strong>
+                        <small>Inspect an asset using images or video</small>
+                    </span>
+                    <span class="action-arrow">→</span>
+                </a>
+
+                <a href="{{ url_for('ai_investigation') }}"
+                   class="quick-action">
+                    <span class="action-icon">✧</span>
+                    <span>
+                        <strong>Review AI Investigations</strong>
+                        <small>Analyze detected abnormalities</small>
+                    </span>
+                    <span class="action-arrow">→</span>
+                </a>
+
+                <a href="{{ url_for('maintenance_actions') }}"
+                   class="quick-action">
+                    <span class="action-icon">✓</span>
+                    <span>
+                        <strong>Maintenance Actions</strong>
+                        <small>Review preventive recommendations</small>
+                    </span>
+                    <span class="action-arrow">→</span>
+                </a>
+
+                {% if role | lower == 'administrator' or role | lower == 'admin' %}
+                <a href="{{ url_for('admin_portal') }}"
+                   class="quick-action admin-review-action">
+                    <span class="action-icon">⚑</span>
+                    <span>
+                        <strong>Review Pending Assessments</strong>
+                        <small>Approve or return operator assessments</small>
+                    </span>
+                    <span class="action-arrow">→</span>
+                </a>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Operational Summary -->
+        <section class="overview-section">
+
+            <div class="section-heading">
+                <h3>Operational Summary</h3>
+                <span class="section-caption">Platform activity</span>
+            </div>
+
+            <div class="summary-grid">
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">Total Inspections</span>
+                        <span class="summary-icon inspection-icon">⌕</span>
+                    </div>
+                    <div class="summary-value">{{ total_inspections }}</div>
+                    <div class="summary-footnote">Incidents recorded in Westlake.db</div>
+                </article>
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">Abnormalities Detected</span>
+                        <span class="summary-icon abnormality-icon">!</span>
+                    </div>
+                    <div class="summary-value">{{ abnormalities_detected }}</div>
+                    <div class="summary-footnote">Total defect detections recorded</div>
+                </article>
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">AI Investigations</span>
+                        <span class="summary-icon investigation-icon">✧</span>
+                    </div>
+                    <div class="summary-value">{{ ai_investigations }}</div>
+                    <div class="summary-footnote">Incidents pending Administrator review</div>
+                </article>
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">Maintenance Actions</span>
+                        <span class="summary-icon maintenance-icon">✓</span>
+                    </div>
+                    <div class="summary-value">{{ maintenance_actions }}</div>
+                    <div class="summary-footnote">Incidents returned for revision</div>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- Priority Findings -->
+        <section class="overview-section">
+
+            <div class="section-heading">
+                <h3>Priority Findings</h3>
+                <a href="{{ url_for('visual_inspection') }}"
+                   class="section-link">
+                    View Inspections →
+                </a>
+            </div>
+
+            <div class="content-panel">
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Asset</th>
+                                <th>Abnormality</th>
+                                <th>Priority</th>
+                                <th>Detected</th>
+                                <th>Investigation</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% if priority_findings %}
+                            {% for item in priority_findings %}
+                            <tr>
+                                <td>{{ item.asset_id or '—' }}</td>
+                                <td>{{ (item.defect_type or 'Abnormality')|title }} ({{ item.detection_count }})</td>
+                                <td>{% if item.detection_count >= 5 %}High{% elif item.detection_count >= 2 %}Medium{% else %}Review{% endif %}</td>
+                                <td>{{ item.created_at_utc }}</td>
+                                <td>{{ (item.investigation_status or 'not_started')|replace('_',' ')|title }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="5" class="empty-state">No priority findings to display. Detection results will appear here.</td></tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Recent Inspections -->
+        <section class="overview-section">
+
+            <div class="section-heading">
+                <h3>Recent Inspections</h3>
+                <a href="{{ url_for('all_inspections') }}"
+                   class="section-link">
+                    View All →
+                </a>
+            </div>
+
+            <div class="content-panel">
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Inspection</th>
+                                <th>Asset / Machine</th>
+                                <th>Input</th>
+                                <th>Result</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% if recent_inspections %}
+                            {% for item in recent_inspections %}
+                            <tr>
+                                <td>
+                                    <a class="inspection-record-link"
+                                       href="{{ url_for('inspection_details', incident_id=item.incident_id) }}"
+                                       aria-label="Open inspection details for {{ item.incident_id }}">
+                                        {{ item.incident_id }}
+                                    </a>
+                                </td>
+                                <td>{{ item.asset_id or '—' }}</td>
+                                <td>{{ (item.input_type or '—')|title }}</td>
+                                <td>{{ (item.defect_type or 'No defect')|title }} · {{ item.detection_count }} finding(s)</td>
+                                <td>{{ item.created_at_utc }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="5" class="empty-state">No inspections performed yet. Your recent inspection activity will appear here.</td></tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Maintenance Overview -->
+        <section class="overview-section">
+
+            <div class="section-heading">
+                <h3>Maintenance Overview</h3>
+                <a href="{{ url_for('maintenance_actions') }}"
+                   class="section-link">
+                    View Actions →
+                </a>
+            </div>
+
+            <div class="maintenance-grid">
+
+                <article class="maintenance-card">
+                    <span class="maintenance-count">—</span>
+                    <span class="maintenance-title">Recommendations Generated</span>
+                    <span class="maintenance-description">
+                        AI-generated maintenance guidance
+                    </span>
+                </article>
+
+                <article class="maintenance-card priority-maintenance">
+                    <span class="maintenance-count">—</span>
+                    <span class="maintenance-title">High-Priority Actions</span>
+                    <span class="maintenance-description">
+                        Actions requiring prompt attention
+                    </span>
+                </article>
+
+                <article class="maintenance-card">
+                    <span class="maintenance-count">—</span>
+                    <span class="maintenance-title">Pending Verification</span>
+                    <span class="maintenance-description">
+                        Completed actions awaiting verification
+                    </span>
+                </article>
+
+                <article class="maintenance-card">
+                    <span class="maintenance-count">—</span>
+                    <span class="maintenance-title">Completed Actions</span>
+                    <span class="maintenance-description">
+                        Maintenance actions verified
+                    </span>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+<script>
+    function closeAccessPopup() {
+        const popup = document.getElementById("accessPopup");
+        if (popup) {
+            popup.remove();
+        }
+    }
+</script>
+
+</html>

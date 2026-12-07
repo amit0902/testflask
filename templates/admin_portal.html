@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAIP | Administrator Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_portal.css') }}">
+</head>
+<body class="dashboard-page admin-portal-page">
+    <header class="dashboard-header">
+        <h1>
+            Manufacturing
+            <span class="ai-highlight">A</span>sset
+            <span class="ai-highlight">I</span>ntelligence Platform
+        </h1>
+        <div class="session-info">
+            <span class="username">{{ username }}</span>
+            <span class="role-pill">{{ role | capitalize }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </header>
+
+    <nav class="dashboard-nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Overview</a>
+        <a href="{{ url_for('asset_portfolio') }}" class="nav-link">Asset Portfolio</a>
+        <a href="{{ url_for('visual_inspection') }}" class="nav-link">Visual Inspection</a>
+        <a href="{{ url_for('ai_investigation') }}" class="nav-link">AI Investigation</a>
+        <a href="{{ url_for('maintenance_actions') }}" class="nav-link">Maintenance Actions</a>
+        {% if role|lower == 'administrator' or role|lower == 'admin' %}
+        <a href="{{ url_for('admin_portal') }}" class="nav-link active">Administrator Portal</a>
+        {% endif %}
+    </nav>
+
+    <main class="dashboard-content admin-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <section class="overview-heading">
+            <div>
+                <p class="eyebrow">HUMAN-IN-THE-LOOP GOVERNANCE</p>
+                <h2>Administrator Portal</h2>
+                <p class="overview-description">
+                    Review operator assessments, validate inspection evidence, and approve or return submissions.
+                </p>
+            </div>
+            <a class="admin-back-link" href="{{ url_for('dashboard') }}">← Back to Overview</a>
+        </section>
+
+        <section class="admin-kpi-grid" aria-label="Review status summary">
+            <article class="admin-kpi-card">
+                <span class="admin-kpi-label">Pending Review</span>
+                <strong class="admin-kpi-value">{{ pending_count|default(0) }}</strong>
+                <span class="admin-kpi-note">Awaiting administrator decision</span>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="admin-kpi-label">Approved</span>
+                <strong class="admin-kpi-value">{{ approved_count|default(0) }}</strong>
+                <span class="admin-kpi-note">Finalized assessments</span>
+            </article>
+            <article class="admin-kpi-card">
+                <span class="admin-kpi-label">Returned</span>
+                <strong class="admin-kpi-value">{{ revision_count|default(0) }}</strong>
+                <span class="admin-kpi-note">Requires operator revision</span>
+            </article>
+        </section>
+
+        <section class="overview-section">
+            <div class="section-heading">
+                <h3>Assessment Review Queue</h3>
+                <span class="section-caption">Newest submissions first</span>
+            </div>
+
+            <div class="content-panel">
+                <div class="admin-filter-bar">
+                    <label for="queueSearch">Search queue</label>
+                    <input id="queueSearch" type="search" placeholder="Search incident, asset, operator…">
+                    <label for="queueStatus">Status</label>
+                    <select id="queueStatus">
+                        <option value="pending">Pending Admin Review</option>
+                        <option value="all">All statuses</option>
+                        <option value="revision">Operator Revision Required</option>
+                        <option value="approved">Approved / Finalized</option>
+                    </select>
+                </div>
+
+                {% if assessments is defined and assessments %}
+                <div class="table-wrapper">
+                    <table class="admin-queue-table" id="assessmentTable">
+                        <thead>
+                            <tr>
+                                <th>Incident</th>
+                                <th>Asset</th>
+                                <th>Model Prediction</th>
+                                <th>Operator Decision</th>
+                                <th>Submitted By</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Review</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in assessments %}
+                            <tr data-status="{{ item.status|default('PENDING_ADMIN_REVIEW')|lower }}"
+                                data-search="{{ (item.incident_id|string ~ ' ' ~ item.asset_id|string ~ ' ' ~ item.operator|string)|lower }}">
+                                <td><strong>{{ item.incident_id }}</strong></td>
+                                <td>{{ item.asset_id|default('—') }}</td>
+                                <td>
+                                    {{ item.model_label|default('—') }}
+                                    {% if item.model_confidence is defined and item.model_confidence is not none %}
+                                    <small class="table-subtext">{{ '%.1f'|format(item.model_confidence * 100) }}% confidence</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.operator_decision|default('—')|replace('_',' ')|title }}</td>
+                                <td>{{ item.operator|default('—') }}</td>
+                                <td>{{ item.submitted_at|default('—') }}</td>
+                                <td><span class="admin-status-pill {{ item.status|default('pending')|lower }}">{{ item.status|default('Pending Admin Review')|replace('_',' ')|title }}</span></td>
+                                <td>
+                                    <a class="admin-review-link" href="{{ url_for('admin_review_assessment', incident_id=item.incident_id) }}">Open Review →</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="admin-empty-state">
+                    <div class="admin-empty-icon">✓</div>
+                    <h4>No assessments in this queue</h4>
+                    <p>Operator submissions requiring approval will appear here once they are sent for administrator review.</p>
+                    <a href="{{ url_for('visual_inspection') }}" class="admin-secondary-action">Go to Visual Inspection</a>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="admin-process-note">
+            <strong>Review principle</strong>
+            <p>Approval records the administrator's decision without altering the original model prediction, confidence score, or operator assessment.</p>
+        </section>
+    </main>
+
+    <script>
+    (() => {
+        const search = document.getElementById("queueSearch");
+        const status = document.getElementById("queueStatus");
+        const rows = [...document.querySelectorAll("#assessmentTable tbody tr")];
+
+        function filterRows() {
+            const q = (search?.value || "").trim().toLowerCase();
+            const selected = (status?.value || "pending").toLowerCase();
+            rows.forEach(row => {
+                const rowStatus = (row.dataset.status || "").replaceAll("_", " ");
+                const textMatch = (row.dataset.search || "").includes(q);
+                const statusMatch = selected === "all"
+                    || (selected === "pending" && rowStatus.includes("pending"))
+                    || (selected === "revision" && rowStatus.includes("revision"))
+                    || (selected === "approved" && (rowStatus.includes("approved") || rowStatus.includes("finalized")));
+                row.hidden = !(textMatch && statusMatch);
+            });
+        }
+        search?.addEventListener("input", filterRows);
+        status?.addEventListener("change", filterRows);
+        filterRows();
+    })();
+    </script>
+</body>
+</html>

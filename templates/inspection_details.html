@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAIP | Inspection Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inspection_details.css') }}">
+
+</head>
+<body class="dashboard-page">
+<header class="dashboard-header">
+    <h1>Manufacturing <span class="ai-highlight">A</span>sset <span class="ai-highlight">I</span>ntelligence Platform</h1>
+    <div class="session-info">
+        <span class="username">{{ username }}</span>
+        <span class="role-pill">{{ role|capitalize }}</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+<nav class="dashboard-nav">
+    <a href="{{ url_for('dashboard') }}" class="nav-link">Overview</a>
+    <a href="{{ url_for('asset_portfolio') }}" class="nav-link">Asset Portfolio</a>
+    <a href="{{ url_for('visual_inspection') }}" class="nav-link">Visual Inspection</a>
+    <a href="{{ url_for('ai_investigation') }}" class="nav-link">AI Investigation</a>
+    <a href="{{ url_for('maintenance_actions') }}" class="nav-link">Maintenance Actions</a>
+    {% if role|lower in ['administrator','admin'] %}
+    <a href="{{ url_for('admin_portal') }}" class="nav-link">Administrator Portal</a>
+    {% endif %}
+</nav>
+<main class="inspection-detail-wrap">
+    <div class="detail-heading">
+        <div>
+            <p class="eyebrow">INSPECTION RECORD</p>
+            <h2>Inspection Details</h2>
+            <p><strong>{{ item.incident_id }}</strong></p>
+        </div>
+        <div><span class="status-pill">{{ (item.inspection_status or 'unknown')|replace('_',' ')|title }}</span></div>
+        <a class="detail-back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+    </div>
+
+    <section class="detail-card">
+        <h3>Inspection Summary</h3>
+        <div class="detail-meta">
+            <div class="meta-item"><span class="meta-label">Asset / Machine</span><span class="meta-value">{{ item.asset_id or '—' }}</span></div>
+            <div class="meta-item"><span class="meta-label">Defect</span><span class="meta-value">{{ (item.defect_type or 'No defect')|title }}</span></div>
+            <div class="meta-item"><span class="meta-label">Finding count</span><span class="meta-value">{{ item.detection_count or 0 }}</span></div>
+            <div class="meta-item"><span class="meta-label">Input type</span><span class="meta-value">{{ (item.input_type or '—')|title }}</span></div>
+            <div class="meta-item"><span class="meta-label">Inspection date (UTC)</span><span class="meta-value">{{ item.created_at_utc or '—' }}</span></div>
+            <div class="meta-item"><span class="meta-label">Investigation</span><span class="meta-value">{{ (item.investigation_status or 'not_started')|replace('_',' ')|title }}</span></div>
+            <div class="meta-item"><span class="meta-label">Confidence threshold</span><span class="meta-value">{% if item.confidence_threshold is not none %}{{ (item.confidence_threshold * 100)|round(0)|int }}%{% else %}—{% endif %}</span></div>
+            <div class="meta-item"><span class="meta-label">Created by</span><span class="meta-value">{{ item.created_by or '—' }}</span></div>
+        </div>
+        {% if item.source_filename %}<p class="path-note">Uploaded source: {{ item.source_filename }}</p>{% endif %}
+    </section>
+
+    <section class="detail-card">
+        <h3>Evidence Review</h3>
+        <div class="evidence-grid">
+            <div>
+                <h4>Input Evidence — Original</h4>
+                <div class="evidence-frame">
+                {% if item.original_url %}
+                    {% if item.input_type|lower == 'video' %}
+                        <video controls preload="metadata" src="{{ item.original_url }}">Your browser does not support video playback.</video>
+                    {% else %}
+                        <a href="{{ item.original_url }}" target="_blank" rel="noopener"><img src="{{ item.original_url }}" alt="Original inspection input"></a>
+                    {% endif %}
+                {% else %}<div class="evidence-missing">Original evidence is missing or its stored path is invalid.</div>{% endif %}
+                </div>
+            </div>
+            <div>
+                <h4>AI Output — Annotated</h4>
+                <div class="evidence-frame">
+                {% if item.annotated_url %}
+                    {% if item.input_type|lower == 'video' %}
+                        <video controls preload="metadata" src="{{ item.annotated_url }}">Your browser does not support video playback.</video>
+                    {% else %}
+                        <a href="{{ item.annotated_url }}" target="_blank" rel="noopener"><img src="{{ item.annotated_url }}" alt="Annotated model output"></a>
+                    {% endif %}
+                {% else %}<div class="evidence-missing">Annotated output is missing or its stored path is invalid.</div>{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if item.detections %}
+    <section class="detail-card">
+        <h3>Detection Details</h3>
+        <div style="overflow-x:auto">
+        <table class="detail-table">
+            <thead><tr><th>#</th><th>Class / Label</th><th>Confidence</th><th>Coordinates / Details</th></tr></thead>
+            <tbody>
+            {% for detection in item.detections %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ detection.get('class_name', detection.get('label', detection.get('class', '—'))) }}</td>
+                <td>{% set score=detection.get('confidence', detection.get('score')) %}{% if score is not none %}{{ (score|float * 100)|round(1) }}%{% else %}—{% endif %}</td>
+                <td>{{ detection.get('bbox', detection.get('box', detection.get('coordinates', '—'))) }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </section>
+    {% elif item.input_type|lower == 'video' and item.video_summary %}
+    <section class="detail-card">
+        <h3>Video Summary</h3>
+        <p><strong>Total frames processed:</strong> {{ item.video_summary.get('total_frames','—') }}</p>
+        <p><strong>Frames with detections:</strong> {{ item.video_summary.get('frames_with_cracks','—') }}</p>
+    </section>
+    {% endif %}
+</main>
+</body>
+</html>

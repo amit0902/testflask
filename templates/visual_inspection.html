@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Visual Inspection | MAIP</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/visual_inspection.css') }}">
+</head>
+
+<body>
+
+<header class="page-header">
+    <div>
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← Dashboard
+        </a>
+
+        <h1>Visual Inspection</h1>
+        <p>Computer vision-based external defect inspection</p>
+    </div>
+
+    <div class="session-info">
+        {{ username }}
+        <span class="role-pill">{{ role }}</span>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+
+<main class="inspection-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="configuration-card">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">INSPECTION SETUP</span>
+                <h2>Inspection Configuration</h2>
+            </div>
+
+            <span class="model-status">
+                YOLO Model · Crack Detection
+            </span>
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="inspectionForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="input_type">Inspection Input</label>
+
+                    <select name="input_type"
+                            id="input_type"
+                            required>
+                        <option value="image">Image Inspection</option>
+                        <option value="video">Video Inspection</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="inspection_file">Upload Image / Video</label>
+
+                    <input type="file"
+                           name="inspection_file"
+                           id="inspection_file"
+                           accept="image/*"
+                           required>
+                    <small id="fileHelp">
+                        Supported images: JPG, JPEG, PNG, WEBP
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="form-group threshold-group">
+                <div class="threshold-heading">
+                    <label for="confidence">
+                        Detection Confidence Threshold
+                    </label>
+
+                    <span id="confidenceValue">5%</span>
+                </div>
+
+                <input type="range"
+                       name="confidence"
+                       id="confidence"
+                       min="5"
+                       max="95"
+                       value="5"
+                       step="1">
+
+                <div class="range-labels">
+                    <span>More detections</span>
+                    <span>Higher confidence</span>
+                </div>
+            </div>
+
+            <div class="configuration-footer">
+                <p>
+                    Current model supports <strong>Crack</strong> detection.
+                </p>
+
+                <button type="submit" id="runInspection">
+                    Run Inspection
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    {% if result %}
+
+    <section class="results-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">MODEL OUTPUT</span>
+                <h2>Detection Results</h2>
+            </div>
+
+            <span class="result-badge">
+                {{ result.count if input_type == "image"
+                   else result.detection_count }} detections
+            </span>
+        </div>
+
+        <div class="result-grid">
+
+            <div class="result-card">
+                <h3>Inspection Summary</h3>
+
+                {% if input_type == "image" %}
+
+                    {% if result.count > 0 %}
+                        <div class="status-alert detected">
+                            Crack detected
+                        </div>
+                    {% else %}
+                        <div class="status-alert clear">
+                            No crack detected
+                        </div>
+                    {% endif %}
+
+                    <p>
+                        Crack detections:
+                        <strong>{{ result.count }}</strong>
+                    </p>
+
+                    {% for detection in result.detections %}
+                    <div class="detection-row">
+                        <span>{{ detection.label }}</span>
+                        <span>
+                            {{ "%.1f"|format(detection.confidence * 100) }}%
+                        </span>
+                    </div>
+                    {% endfor %}
+
+                {% else %}
+
+                    {% if result.detection_count > 0 %}
+                        <div class="status-alert detected">
+                            Crack detected in video
+                        </div>
+                    {% else %}
+                        <div class="status-alert clear">
+                            No crack detected
+                        </div>
+                    {% endif %}
+
+                    <p>
+                        Frames processed:
+                        <strong>{{ result.total_frames }}</strong>
+                    </p>
+
+                    <p>
+                        Frames containing cracks:
+                        <strong>{{ result.frames_with_cracks }}</strong>
+                    </p>
+
+                    <p>
+                        Frame-level detections:
+                        <strong>{{ result.detection_count }}</strong>
+                    </p>
+
+                    <p class="note">
+                        Frame-level detection count is not a count of
+                        unique physical cracks.
+                    </p>
+
+                {% endif %}
+
+                <p class="metadata">
+                    Input: {{ original_filename }}<br>
+                    Confidence threshold:
+                    {{ "%.0f"|format(confidence * 100) }}%
+                </p>
+            </div>
+
+
+            <div class="result-card">
+                <h3>Annotated Output</h3>
+
+                {% if input_type == "image" %}
+
+                    <img src="{{ annotated_url }}"
+                         class="annotated-image"
+                         alt="YOLO annotated inspection image">
+
+                {% else %}
+
+                    <video class="annotated-video"
+                           controls
+                           preload="metadata">
+                        <source src="{{ annotated_url }}"
+                                type="video/mp4">
+                        Your browser does not support video playback.
+                    </video>
+
+                {% endif %}
+            </div>
+
+        </div>
+
+
+        {% if input_type == "video" and result.frame_detections %}
+
+        <div class="result-card frame-table-card">
+            <h3>Detection Timeline</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Frame</th>
+                            <th>Timestamp</th>
+                            <th>Detections</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in result.frame_detections %}
+                        <tr>
+                            <td>{{ item.frame }}</td>
+                            <td>{{ "%.2f"|format(item.timestamp) }} sec</td>
+                            <td>{{ item.count }}</td>
+                            <td>
+                                {% for confidence in item.confidences %}
+                                    {{ "%.1f"|format(confidence * 100) }}%
+                                    {% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- HUMAN REVIEW -->
+    <section class="human-review-section" id="humanReviewSection">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">HUMAN-IN-THE-LOOP</span>
+                <h2>Human Review</h2>
+                <p>Review the model prediction and submit your assessment for administrator approval.</p>
+            </div>
+            <span class="review-status-badge">Decision Required</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('visual_inspection') }}" id="humanReviewForm">
+            <input type="hidden" name="incident_id" value="{{ incident.incident_id }}">
+            <input type="hidden" name="review_action" value="submit_human_review">
+
+            <fieldset class="review-decision-options">
+                <legend>Your assessment</legend>
+
+                <label class="review-option">
+                    <input type="radio" name="user_decision" value="ACCEPT" required>
+                    <span>
+                        <strong>Accept</strong>
+                        <small>I agree with the model prediction.</small>
+                    </span>
+                </label>
+
+                <label class="review-option">
+                    <input type="radio" name="user_decision" value="OVERRIDE" required>
+                    <span>
+                        <strong>Override</strong>
+                        <small>The prediction is incorrect; provide the corrected assessment.</small>
+                    </span>
+                </label>
+
+                <label class="review-option">
+                    <input type="radio" name="user_decision" value="REJECT" required>
+                    <span>
+                        <strong>Reject</strong>
+                        <small>This detection is invalid or a false positive.</small>
+                    </span>
+                </label>
+            </fieldset>
+
+            <div class="form-group review-corrected-label" id="correctedLabelGroup" hidden>
+                <label for="corrected_label">Corrected defect classification</label>
+                <input type="text"
+                       id="corrected_label"
+                       name="corrected_label"
+                       placeholder="Enter the correct defect label">
+            </div>
+
+            <div class="form-group review-reason-group" id="reviewReasonGroup" hidden>
+                <label for="user_reason">Reasoning <span class="required-mark">*</span></label>
+                <textarea id="user_reason"
+                          name="user_reason"
+                          rows="4"
+                          placeholder="Explain why you are overriding or rejecting the model prediction."></textarea>
+                <small>Reasoning is mandatory for Override and Reject.</small>
+            </div>
+
+            <div class="human-review-footer">
+                <p class="review-help-text">
+                    Your decision will be submitted to an Administrator for final approval.
+                    The original model prediction and confidence remain unchanged.
+                </p>
+                <button type="submit" id="submitHumanReview" disabled>
+                    Submit for Admin Review
+                </button>
+            </div>
+        </form>
+    </section>
+
+    {% endif %}
+
+</main>
+
+<script>
+    const inputType = document.getElementById("input_type");
+    const fileInput = document.getElementById("inspection_file");
+    const fileHelp = document.getElementById("fileHelp");
+
+    const confidenceSlider = document.getElementById("confidence");
+    const confidenceValue = document.getElementById("confidenceValue");
+
+    inputType.addEventListener("change", function () {
+
+        if (this.value === "image") {
+            fileInput.accept = "image/*";
+            fileHelp.textContent =
+                "Supported images: JPG, JPEG, PNG, WEBP";
+        } else {
+            fileInput.accept = "video/*";
+            fileHelp.textContent =
+                "Supported videos: MP4, AVI, MOV, MKV";
+        }
+
+        fileInput.value = "";
+    });
+
+    confidenceSlider.addEventListener("input", function () {
+        confidenceValue.textContent = this.value + "%";
+    });
+
+    document.getElementById("inspectionForm")
+        .addEventListener("submit", function () {
+
+            const button = document.getElementById("runInspection");
+            button.disabled = true;
+            button.textContent = "Processing Inspection...";
+        });
+
+    // Human Review decision controls
+    const reviewForm = document.getElementById("humanReviewForm");
+    if (reviewForm) {
+        const decisionInputs = reviewForm.querySelectorAll('input[name="user_decision"]');
+        const reasonGroup = document.getElementById("reviewReasonGroup");
+        const reasonInput = document.getElementById("user_reason");
+        const correctedGroup = document.getElementById("correctedLabelGroup");
+        const correctedInput = document.getElementById("corrected_label");
+        const submitReviewButton = document.getElementById("submitHumanReview");
+
+        function updateHumanReviewFields() {
+            const selected = reviewForm.querySelector('input[name="user_decision"]:checked');
+            const decision = selected ? selected.value : "";
+
+            const needsReason = decision === "OVERRIDE" || decision === "REJECT";
+            const needsCorrectedLabel = decision === "OVERRIDE";
+
+            reasonGroup.hidden = !needsReason;
+            correctedGroup.hidden = !needsCorrectedLabel;
+            reasonInput.required = needsReason;
+            correctedInput.required = needsCorrectedLabel;
+            submitReviewButton.disabled = !decision;
+        }
+
+        decisionInputs.forEach(input => {
+            input.addEventListener("change", updateHumanReviewFields);
+        });
+
+        reviewForm.addEventListener("submit", function (event) {
+            const selected = reviewForm.querySelector('input[name="user_decision"]:checked');
+            if (!selected) {
+                event.preventDefault();
+                return;
+            }
+
+            if ((selected.value === "OVERRIDE" || selected.value === "REJECT")
+                && !reasonInput.value.trim()) {
+                event.preventDefault();
+                reasonInput.focus();
+            }
+
+            if (selected.value === "OVERRIDE" && !correctedInput.value.trim()) {
+                event.preventDefault();
+                correctedInput.focus();
+            }
+        });
+
+        updateHumanReviewFields();
+    }
+
+</script>
+
+</body>
+</html>

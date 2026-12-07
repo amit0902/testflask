@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Investigation | MAIP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_investigation.css') }}">
+
+  <style>
+    .ai-vision-result{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid #e6eaf0;border-radius:10px;background:#fbfcfe}
+    .ai-vision-result-row{display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .ai-vision-result-label{font-size:13px;color:#667085}
+    .ai-vision-result-row strong{font-size:14px;color:#263445}
+    .ai-confidence-unavailable{color:#8a94a3!important;font-weight:500}
+    .ai-vision-media-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .ai-vision-media-links a{display:inline-flex;padding:7px 10px;border:1px solid #d9e2ec;border-radius:7px;color:#176b56;text-decoration:none;font-size:13px;font-weight:600}
+    .ai-vision-media-links a:hover{background:#f0f8f4}
+  </style>
+
+</head>
+<body>
+  <div class="maip-topbar">
+    <div class="maip-brand">Manufacturing <span>Asset</span> Intelligence Platform</div>
+    <div class="maip-user"><span>{{ session.get('username', 'User') }}</span><span class="maip-role">{{ session.get('role', '')|title }}</span><a href="{{ url_for('logout') }}">Logout</a></div>
+  </div>
+  <nav class="maip-nav" aria-label="Main navigation">
+    <a href="{{ url_for('dashboard') }}">Overview</a>
+    <a href="{{ url_for('asset_portfolio') }}">Asset Portfolio</a>
+    <a href="{{ url_for('visual_inspection') }}">Visual Inspection</a>
+    <a class="active" href="{{ url_for('ai_investigation') }}">AI Investigation</a>
+    <a href="{{ url_for('maintenance_actions') }}">Maintenance Actions</a>
+    {% if session.get('role')|lower == 'admin' %}<a href="{{ url_for('admin_portal') }}">Administrator Portal</a>{% endif %}
+  </nav>
+  <main class="ai-main-shell">
+
+<div class="ai-investigation-page">
+  <header class="ai-page-header">
+    <div>
+      <p class="eyebrow">MANUFACTURING ASSET INTELLIGENCE PLATFORM</p>
+      <h1>AI Investigation</h1>
+      <p class="page-subtitle">Agent-led investigation, evidence traceability, and human review.</p>
+    </div>
+    <a class="ai-secondary-button" href="{{ url_for('dashboard') }}">← Dashboard</a>
+  </header>
+
+  {% if not investigations %}
+  <section class="ai-empty-state">
+    <div class="ai-empty-icon">⌕</div>
+    <h2>No investigations yet</h2>
+    <p>When an incident is approved by an Administrator, it will appear here and enter the investigation queue.</p>
+    <a class="ai-primary-button" href="{{ url_for('all_inspections') }}">View inspections</a>
+  </section>
+  {% else %}
+  <section class="ai-summary-grid" aria-label="Investigation summary">
+    <article class="ai-summary-card"><span>Total investigations</span><strong>{{ summary.total }}</strong></article>
+    <article class="ai-summary-card"><span>In progress</span><strong>{{ summary.running }}</strong></article>
+    <article class="ai-summary-card"><span>Awaiting human review</span><strong>{{ summary.review }}</strong></article>
+    <article class="ai-summary-card"><span>Completed decisions</span><strong>{{ summary.decided }}</strong></article>
+  </section>
+
+  <section class="ai-architecture-strip" aria-label="Investigation workflow">
+    <span>Admin accepts incident</span><b>→</b><span>Orchestration</span><b>→</b><span>Vision Evidence</span><b>→</b><span>Knowledge + 4 specialists</span><b>→</b><span>Reporting</span><b>→</b><span>Human decision</span>
+  </section>
+
+  <section class="ai-investigation-list">
+    {% for investigation in investigations %}
+    <article class="ai-investigation-card">
+      <div class="ai-card-topline">
+        <div>
+          <span class="ai-status status-{{ investigation.investigation_status|replace('_','-') }}">{{ investigation.investigation_status|replace('_',' ')|title }}</span>
+          <h2>{{ investigation.incident_id }}</h2>
+          <p class="ai-muted">{{ investigation.asset_id or 'Asset not specified' }} · {{ investigation.created_at_utc }}</p>
+        </div>
+        <div class="ai-progress-wrap">
+          <span>{{ investigation.workflow_progress }}% complete</span>
+          <div class="ai-progress" style="--progress: {{ investigation.workflow_progress | default(0) | int }}%;"><span></span></div>
+        </div>
+      </div>
+
+      <details class="ai-view-investigation">
+        <summary><span>View Investigation</span><span class="ai-view-hint">Workflow, agent activity, report &amp; review</span></summary>
+        <div class="ai-investigation-detail">
+          <div class="ai-stage-path">
+            <span>Orchestrator</span><b>→</b><span>Vision Evidence</span><b>→</b><span>Knowledge Agent</span><b>→</b><span>Reporting</span><b>→</b><span>Human Decision</span>
+          </div>
+          <div class="ai-active-agent">
+            <span class="ai-pulse"></span>
+            <div><small>ACTIVE / NEXT AGENT</small><strong>{{ investigation.active_agent or 'Investigation Orchestrator' }}</strong></div>
+            <span class="ai-revision">Revision {{ investigation.revision_no }}</span>
+          </div>
+          <div class="ai-agent-groups">
+            <section class="ai-vision-evidence-agent">
+              <h3>1 · Inspection / Vision Evidence Agent</h3>
+              <p>Accepted defect, detection metadata and associated visual evidence</p>
+              <div class="ai-vision-result">
+                <div class="ai-vision-result-row">
+                  <span class="ai-vision-result-label">Defect type</span>
+                  <strong>{{ investigation.defect_type|default('Unknown', true)|title }}</strong>
+                </div>
+                <div class="ai-vision-result-row">
+                  <span class="ai-vision-result-label">Detection confidence</span>
+                  {% if investigation.model_confidence is not none %}
+                    <strong>{{ "%.1f"|format(investigation.model_confidence * 100) }}%</strong>
+                  {% else %}
+                    <strong class="ai-confidence-unavailable">Not available</strong>
+                  {% endif %}
+                </div>
+                {% if investigation.detection_count is defined %}
+                <div class="ai-vision-result-row">
+                  <span class="ai-vision-result-label">Detection count</span>
+                  <strong>{{ investigation.detection_count }}</strong>
+                </div>
+                {% endif %}
+              </div>
+              {% if investigation.original_media_url or investigation.annotated_media_url %}
+              <div class="ai-vision-media-links">
+                {% if investigation.original_media_url %}
+                  <a href="{{ investigation.original_media_url }}" target="_blank" rel="noopener">View original evidence</a>
+                {% endif %}
+                {% if investigation.annotated_media_url %}
+                  <a href="{{ investigation.annotated_media_url }}" target="_blank" rel="noopener">View annotated evidence</a>
+                {% endif %}
+              </div>
+              {% endif %}
+            </section>
+            <section><h3>2 · Knowledge Agent</h3><p>Coordinates grounded specialist results</p>
+              <div class="ai-specialist-grid"><span>Root Cause Agent</span><span>Maintenance History Agent</span><span>Troubleshooting Guide Agent</span><span>Equipment Manual Agent</span></div>
+            </section>
+            <section><h3>3 · Investigation Reporting Agent</h3><p>Findings · Confidence · Probable Causes · Recommended Actions · Evidence Traceability</p></section>
+            <section><h3>4 · Human Decision Gate</h3><p>Accept · Override · Reject</p></section>
+          </div>
+          <h3 class="ai-agent-status-heading">Agent execution status</h3>
+          <div class="ai-agent-track">
+            {% for run in investigation.agent_runs %}
+            <div class="ai-agent-step"><span class="ai-agent-dot agent-{{ run.agent_status }}"></span><div><strong>{{ run.agent_name }}</strong><small>{{ run.agent_status|replace('_',' ')|title }}</small></div></div>
+            {% endfor %}
+          </div>
+
+          {% if investigation.defect_summary %}<p class="ai-defect-summary">{{ investigation.defect_summary }}</p>{% endif %}
+
+          {% if investigation.report_json %}
+          <details class="ai-report-details"><summary>View investigation report</summary>
+            {% if investigation.report %}<div class="ai-report-body">
+              {% if investigation.report.findings %}<h3>Findings</h3><p>{{ investigation.report.findings }}</p>{% endif %}
+              {% if investigation.report.probable_causes %}<h3>Probable causes</h3><ul>{% for cause in investigation.report.probable_causes %}<li>{{ cause }}</li>{% endfor %}</ul>{% endif %}
+              {% if investigation.report.recommended_actions %}<h3>Recommended actions</h3><ul>{% for action in investigation.report.recommended_actions %}<li>{{ action }}</li>{% endfor %}</ul>{% endif %}
+              {% if investigation.report.evidence_traceability %}<h3>Evidence traceability</h3><ul>{% for evidence in investigation.report.evidence_traceability %}<li>{{ evidence }}</li>{% endfor %}</ul>{% endif %}
+            </div>{% else %}<pre>{{ investigation.report_json }}</pre>{% endif %}
+          </details>{% endif %}
+
+          {% if investigation.investigation_status == 'pending_human_review' %}
+          <form class="ai-human-review" method="post" action="{{ url_for('investigation_decision', investigation_id=investigation.investigation_id) }}">
+            <h3>Human decision gate</h3><label for="decision-{{ investigation.investigation_id }}">Decision</label>
+            <select id="decision-{{ investigation.investigation_id }}" name="human_decision" required><option value="">Select decision</option><option value="accept">Accept AI report</option><option value="override">Override AI report</option><option value="reject">Reject investigation</option></select>
+            <label for="comments-{{ investigation.investigation_id }}">Review rationale</label><textarea id="comments-{{ investigation.investigation_id }}" name="reviewer_comments" rows="3" placeholder="Required for override or rejection"></textarea>
+            <label for="override-{{ investigation.investigation_id }}">Override report (optional)</label><textarea id="override-{{ investigation.investigation_id }}" name="override_report" rows="3" placeholder="Provide revised findings/actions if overriding"></textarea>
+            <button class="ai-primary-button" type="submit">Submit decision</button>
+          </form>{% endif %}
+        </div>
+      </details>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+
+
+  </main>
+</body>
+</html>

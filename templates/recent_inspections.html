@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAIP | All Inspections</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <style>
+    .history-wrap{max-width:1440px;margin:28px auto;padding:0 24px}
+    .history-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    .history-head h2{margin:0}.history-table{width:100%;border-collapse:collapse;background:#fff}
+    .history-table th,.history-table td{padding:13px 15px;text-align:left;border-bottom:1px solid #e8e8e8;vertical-align:top}
+    .history-table th{background:#f5f6f8;font-size:.85rem;color:#4b5563}
+    .history-table a{color:#b4232d;font-weight:600;text-decoration:none}.history-table a:hover{text-decoration:underline}
+    .history-table td{font-size:.9rem}.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#f1f3f5;font-size:.78rem}
+    .back-link{color:#b4232d;text-decoration:none;font-weight:600}
+    .table-scroll{overflow-x:auto;border:1px solid #e5e7eb;border-radius:10px}
+    .empty-state{padding:30px;text-align:center;color:#6b7280}
+  </style>
+</head>
+<body class="dashboard-page">
+<header class="dashboard-header">
+  <h1>Manufacturing <span class="ai-highlight">A</span>sset <span class="ai-highlight">I</span>ntelligence Platform</h1>
+  <div class="session-info"><span class="username">{{ username }}</span><span class="role-pill">{{ role|capitalize }}</span><a href="{{ url_for('logout') }}">Logout</a></div>
+</header>
+<nav class="dashboard-nav"><a class="nav-link" href="{{ url_for('dashboard') }}">Overview</a><a class="nav-link" href="{{ url_for('visual_inspection') }}">Visual Inspection</a></nav>
+<main class="history-wrap">
+  <div class="history-head"><div><h2>All Inspections</h2><p>Inspection history and stored evidence</p></div><a class="back-link" href="{{ url_for('dashboard') }}">← Back to Dashboard</a></div>
+  <div class="table-scroll">
+  {% if inspections %}<table class="history-table"><thead><tr><th>Incident ID</th><th>Asset</th><th>Input</th><th>Defect</th><th>Detections</th><th>Created</th><th>Inspection Status</th><th>Investigation</th></tr></thead><tbody>
+  {% for item in inspections %}<tr><td><a href="{{ url_for('inspection_details', incident_id=item.incident_id) }}">{{ item.incident_id }}</a></td><td>{{ item.asset_id or '—' }}</td><td>{{ item.input_type or '—' }}{% if item.source_filename %}<br><small>{{ item.source_filename }}</small>{% endif %}</td><td>{{ item.defect_type or '—' }}</td><td>{{ item.detection_count or 0 }}</td><td>{{ item.created_at_utc or '—' }}</td><td><span class="status">{{ (item.inspection_status or 'unknown')|replace('_',' ')|title }}</span></td><td>{{ (item.investigation_status or '—')|replace('_',' ')|title }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<div class="empty-state">No inspection records are available yet.</div>{% endif %}
+  </div>
+</main>
+</body></html>
